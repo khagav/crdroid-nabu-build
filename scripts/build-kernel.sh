@@ -56,8 +56,15 @@ else
     git -C "$KSRC_DIR" remote add origin "$REPO_URL"
     # Prefer the exact SHA: the device runs it, and the release string (hence
     # module vermagic) is derived from it. Fall back to the branch tip.
-    if git -C "$KSRC_DIR" fetch -q --depth 1 --allow-reachable-sha origin "$KSRC_COMMIT" 2>/dev/null; then
-        log "fetched exact commit"
+    # The device runs commit f3f07e3a4178 (a mid-branch commit, not a ref tip).
+    # GitHub allows fetching any full SHA directly, but a *short* SHA or an
+    # invalid flag makes fetch fail silently and we'd fall back to the branch
+    # tip, whose as-version.sh references a missing min-tool-version.sh.
+    # So: fetch the full SHA, retry without --depth, and only then fall back.
+    if git -C "$KSRC_DIR" fetch -q --depth 1 origin "$KSRC_COMMIT" 2>/dev/null; then
+        log "fetched exact commit (depth 1)"
+    elif git -C "$KSRC_DIR" fetch -q origin "$KSRC_COMMIT" 2>/dev/null; then
+        log "fetched exact commit (full)"
     else
         log "exact commit not fetchable, falling back to branch $KSRC_BRANCH"
         git -C "$KSRC_DIR" fetch -q --depth 1 origin "$KSRC_BRANCH"
