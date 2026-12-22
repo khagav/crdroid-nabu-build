@@ -64,6 +64,7 @@ jobs:
 
     env:
       KSRC_COMMIT: ${{ github.event.inputs.commit || 'f3f07e3a41785202e990bcd87e6087264fe31d96' }}
+      KSRC_DIR: ${{ github.workspace }}/kernel-src
       DROIDSPACES: ${{ (github.event_name == 'push' || github.event.inputs.droidspaces == 'true') && '1' || '0' }}
       LTO: ${{ github.event.inputs.lto == 'true' && '1' || '0' }}
       MODULES: ${{ github.event.inputs.modules == 'true' && '1' || '0' }}
@@ -87,7 +88,7 @@ jobs:
       - name: Cache kernel source
         uses: actions/cache@v4
         with:
-          path: ~/kernel-src
+          path: ${{ env.KSRC_DIR }}
           key: ksrc-${{ env.KSRC_COMMIT }}
           restore-keys: ksrc-
 
@@ -97,6 +98,18 @@ jobs:
           path: ~/toolchain
           key: clang-toolchain-r547379
           restore-keys: clang-toolchain
+
+      # actions/checkout can fetch ANY commit SHA (unlike raw `git fetch` on a
+      # mid-branch commit, which GitHub only allows if the server permits
+      # reachable-SHA-in-want). This pins the source to the exact commit the
+      # device runs, so vermagic matches. build-kernel.sh reuses this checkout.
+      - name: Checkout exact kernel commit
+        uses: actions/checkout@v4
+        with:
+          repository: crdroidandroid/android_kernel_xiaomi_sm8150
+          ref: ${{ env.KSRC_COMMIT }}
+          path: ${{ env.KSRC_DIR }}
+          fetch-depth: 1
 
       - name: Build
         shell: bash
