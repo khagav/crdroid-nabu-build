@@ -23,7 +23,7 @@
 
 set -euo pipefail
 
-KSRC_COMMIT="${KSRC_COMMIT:-a17239b2eda3ccba274456d87aab4fd6f0bb734d}"
+KSRC_COMMIT="${KSRC_COMMIT:-f3f07e3a41785202e990bcd87e6087264fe31d96}"
 KSRC_BRANCH="${KSRC_BRANCH:-17.0}"
 KSRC_DIR="${KSRC_DIR:-$HOME/kernel-src}"
 OUT="${OUT:-$PWD/kout}"
@@ -56,7 +56,7 @@ else
     git -C "$KSRC_DIR" remote add origin "$REPO_URL"
     # Prefer the exact SHA: the device runs it, and the release string (hence
     # module vermagic) is derived from it. Fall back to the branch tip.
-    if git -C "$KSRC_DIR" fetch -q --depth 1 origin "$KSRC_COMMIT" 2>/dev/null; then
+    if git -C "$KSRC_DIR" fetch -q --depth 1 --allow-reachable-sha origin "$KSRC_COMMIT" 2>/dev/null; then
         log "fetched exact commit"
     else
         log "exact commit not fetchable, falling back to branch $KSRC_BRANCH"
