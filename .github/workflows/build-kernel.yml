@@ -17,7 +17,7 @@ on:
         description: 'Kernel commit to build'
         required: true
         type: string
-        default: 'a17239b2eda3ccba274456d87aab4fd6f0bb734d'
+        default: 'f3f07e3a41785202e990bcd87e6087264fe31d96'
       droidspaces:
         description: 'Merge kernel/droidspaces-nabu.config (PID_NS, SYSVIPC, ...)'
         required: true
@@ -63,7 +63,7 @@ jobs:
     timeout-minutes: 300
 
     env:
-      KSRC_COMMIT: ${{ github.event.inputs.commit || 'a17239b2eda3ccba274456d87aab4fd6f0bb734d' }}
+      KSRC_COMMIT: ${{ github.event.inputs.commit || 'f3f07e3a41785202e990bcd87e6087264fe31d96' }}
       DROIDSPACES: ${{ (github.event_name == 'push' || github.event.inputs.droidspaces == 'true') && '1' || '0' }}
       LTO: ${{ github.event.inputs.lto == 'true' && '1' || '0' }}
       MODULES: ${{ github.event.inputs.modules == 'true' && '1' || '0' }}
